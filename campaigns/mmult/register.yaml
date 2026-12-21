@@ -1,6 +1,7 @@
-# 200 single-bit flips on the flip-flops of openC906 while it multiplies two
-# 16x16 integer matrices: every flip-flop of the core (4,317 targets, 30,128
-# bits: pipeline, register file, CSRs, MMU, BIU, PLIC, debug), a bit drawn
+# 200 single-bit flips on the flip-flops of openC906 (fault: flop, a family
+# of the RTL backend only) while it multiplies two 16x16 integer matrices:
+# every flip-flop of the core (4,317 targets, 30,128 bits: pipeline,
+# register file, CSRs, MMU, BIU, PLIC, debug), a bit drawn
 # uniformly over the 28,001 of them left once the bits dead by parameter are
 # pruned, and a clock cycle uniformly over the golden's window (fim_init to
 # fim_exit). results.txt also gives the rates over all 30,128.
@@ -17,8 +18,8 @@ seed: 42
 num_injections: 200
 num_workers: 4
 
-target_types: [register]
-target_registers: [all]          # or names: [x10, x11], an instance path, a register file
+fault: flop
+target_elements: [all]           # or an instance path, a register file, a path glob: ["*x_aq_lsu_top*"]
 fault_model: single_bit_flip
 injection_mode: icount           # the instant is a clock cycle
 # hang_icount_factor: 10         # the default on RTL: 10x the golden's cycles

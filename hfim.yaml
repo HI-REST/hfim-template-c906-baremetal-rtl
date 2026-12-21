@@ -2,15 +2,15 @@
 # `hfim doctor` reads this and tells you what is missing.
 
 template: hfim-template-c906-baremetal-rtl
-version: 0.2.0
+version: 0.3.0
 description: >-
   openC906 (T-Head XuanTie C906, RV64GC) bare metal on the RTL backend: the
-  core's Verilog, verilated by hfim-sim-rtl, with faults on its flip-flops
-  at a clock cycle.
+  core's Verilog, verilated by hfim-sim-rtl, with faults on its flip-flops,
+  integer registers and RAM at a clock cycle.
 
 # Pinned so a campaign forked from this template reproduces years later.
-core: ">=1.22.0,<2"  # 1.22.0: faultlist_qemu.csv, instret; 1.21.0: an RTL design per arch, arch_reg
-simulator: hfim-sim-rtl@0.5.0  # 0.5.0: fault.instret on its edge, state_equal_at_end, never-read registers
+core: ">=1.23.0,<2"  # 1.23.0: fault: flop, register (xN rows) and memory; 1.22.0: faultlist_qemu.csv, instret
+simulator: hfim-sim-rtl@0.6.0  # 0.6.0: memory faults, sp_min, RAM read trace; 0.5.0: exact instret, never-read registers
 sdk: "hfim-sdk>=1.6,<2"  # builds --arch riscv64 with the host's riscv64-unknown-elf-gcc
 
 board: board.yaml

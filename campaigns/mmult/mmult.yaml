@@ -1,5 +1,5 @@
 # What every campaign of mmult shares: the benchmark and what "correct"
-# means for it. register.yaml and gpr.yaml include this file.
+# means for it. Every campaign of mmult includes this file.
 
 benchmark: mmult
 arch: riscv64                    # picks the package's openC906 design

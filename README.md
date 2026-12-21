@@ -3,25 +3,27 @@
 openC906 (T-Head XuanTie C906, RV64GC) bare metal on HFIM's RTL backend.
 The core is the Verilog design itself, verilated by
 [hfim-sim-rtl](https://github.com/HI-REST/hfim-sim-rtl), and each fault is
-one bit of one of its flip-flops at one clock cycle. See the
+one bit of one of its flip-flops (`fault: flop`), of an integer register
+(`fault: register`) or of a word of the RAM (`fault: memory`) at one clock
+cycle. See the
 [RTL backend](https://github.com/HI-REST/hfim/blob/main/docs/backends/rtl.md) page.
 
 The board has the memory map of QEMU virt, as the
 [nezha-c906-qemu](https://github.com/HI-REST/hfim-template-nezha-c906-qemu)
 template uses it, so the same ELF runs on QEMU's `c906fdv` and here. A
-campaign on x1..x31 (`gpr.yaml`) also writes `faultlist_qemu.csv`: each
-fault as `xN` at the instructions retired from `fim_init` (`instret`), which
-a QEMU campaign of the same ELF replays with `faultlist_csv` (HFIM 1.22.0).
+campaign on x1..x31 (`gpr.yaml`) or in memory (`memory_bss.yaml`) also
+writes `faultlist_qemu.csv`: each fault as `xN` or as its address at the
+instructions retired from `fim_init` (`instret`), which a QEMU campaign of
+the same ELF replays with `faultlist_csv`.
 
 ## What you need
 
-- HFIM 1.22.0 or later, and `riscv64-unknown-elf-gcc` on `PATH`
-  (Debian's `gcc-riscv64-unknown-elf`).
+- HFIM 1.23.0 or later (the `flop`, `register` and `memory` families), and
+  `riscv64-unknown-elf-gcc` on `PATH` (Debian's `gcc-riscv64-unknown-elf`).
 - hfim-sdk 1.6 or later (it builds `--arch riscv64`).
-- The simulator package hfim-sim-rtl 0.5.0, which counts the
-  instructions before a fault exactly (`instret`), says whether a masked
-  run ends in the golden's state (`masked_state`) and prunes the registers
-  the golden never reads: `hfim sim install rtl` (or
+- The simulator package hfim-sim-rtl 0.6.0, which writes memory faults
+  and gives the golden's lowest sp and RAM reads, on top of 0.5.0's exact
+  `instret`, `masked_state` and never-read registers: `hfim sim install rtl` (or
   `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
   `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
   the host, without root (about 100 s with 8 jobs once Verilator is built).
@@ -29,8 +31,10 @@ a QEMU campaign of the same ELF replays with `faultlist_csv` (HFIM 1.22.0).
 ## Run
 
 ```sh
-hfim run campaigns/mmult/register.yaml   # 200 flips over every flip-flop of the core
-hfim run campaigns/mmult/gpr.yaml        # 200 flips in x1..x31
+hfim run campaigns/mmult/register.yaml      # 200 flips over every flip-flop of the core (fault: flop)
+hfim run campaigns/mmult/gpr.yaml           # 200 flips in x1..x31 (fault: register)
+hfim run campaigns/mmult/memory_bss.yaml    # 200 flips in .bss: A, B and result (fault: memory)
+hfim run campaigns/mmult/memory_stack.yaml  # 200 flips in the live stack (section: .stack-live)
 ```
 
 `mmult` multiplies two 16x16 integer matrices (the hfim benchmark): its
@@ -68,12 +72,20 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
 
 - `arch: riscv64` (in `mmult.yaml`) picks the package's openC906 design;
   the same package runs PicoRV32 for `arch: riscv32`.
-- `target_registers` names the design's state elements: `all`, an
-  instance path below `c906_top`
-  (`x_cpu_top.x_aq_top_0.x_aq_core.x_aq_rtu_top.x_aq_rtu_retire.retire_vld`),
-  or an integer register by its ISA name, `x1` to `x31`. The list is the
-  package's `share/c906/targets.json`: the 4,317 flip-flops (30,128 bits);
-  the cache arrays are no targets.
+- `fault: flop` (RTL only) with `target_elements` names the design's state
+  elements: `all`, an instance path below `c906_top`
+  (`x_cpu_top.x_aq_top_0.x_aq_core.x_aq_rtu_top.x_aq_rtu_retire.retire_vld`)
+  or a path glob (`"*x_aq_lsu_top*"`). The list is the package's
+  `share/c906/targets.json`: the 4,317 flip-flops (30,128 bits); the cache
+  arrays are no targets. `fault: register` names `x1` to `x31` (or ABI
+  names), and its rows name `xN` as QEMU's do. Up to HFIM 1.22
+  `register.yaml` was `target_types: [register]` with `target_registers:
+  [all]`; it draws the same faults as `fault: flop` now.
+- `fault: memory` takes QEMU's window keys (`section`, `target_symbol`,
+  `memory_start`/`memory_end`, `memory_access_size`, `bit_width`) on the
+  testbench's RAM. With the D-cache off a load sees a fault in data from
+  the next cycle, as on QEMU; a fault in code waits for its I-cache line to
+  be filled again.
 - A seeded draw leaves out the 317 targets Yosys finds dead with the
   board's ties (the debug module, the vector unit's fields, the PLIC's
   bus); `include_pruned_targets: true` draws them too.
