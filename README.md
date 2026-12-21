@@ -16,7 +16,7 @@ fault list can be replayed on both.
 - HFIM 1.21.0 or later, and `riscv64-unknown-elf-gcc` on `PATH`
   (Debian's `gcc-riscv64-unknown-elf`).
 - hfim-sdk 1.6 or later (it builds `--arch riscv64`).
-- The simulator package hfim-sim-rtl 0.5.0: `hfim sim install rtl` (or
+- The simulator package hfim-sim-rtl 0.4.0: `hfim sim install rtl` (or
   `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
   `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
   the host, without root (about 100 s with 8 jobs once Verilator is built).
