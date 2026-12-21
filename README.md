@@ -25,7 +25,7 @@ fault list can be replayed on both.
 
 ```sh
 hfim run campaigns/mmult/register.yaml   # 200 flips over every flip-flop of the core
-hfim run campaigns/mmult/gpr.yaml        # 100 flips in x1..x31
+hfim run campaigns/mmult/gpr.yaml        # 200 flips in x1..x31
 ```
 
 `mmult` multiplies two 16x16 integer matrices (the hfim benchmark): its
@@ -46,9 +46,18 @@ UART transmit register at 0x10000000. `startup/riscv64/` is the QEMU
 template's, plus one line: it turns on the C906's I-cache, return stack,
 branch predictor and BTB (MHCR), which cuts the cycles 2.6 times. The
 D-cache stays off, so what the testbench reads from its memory at the end
-is what the core wrote. A trap ends the run as `crash` (a bare-metal
-program has no handler); QEMU, which has none either, loops at `mtvec`
-until its timeout.
+is what the core wrote.
+
+**Crash policy.** The run ends as `crash` at the first exception the core
+takes (illegal instruction, access fault: the bus answers an address
+outside the map with an error, misaligned access, ...): the program has no
+trap handler, `mtvec` is 0, so whatever follows is the core fetching from
+0x0. The QEMU C906 template has the same program and no handler either,
+and there an unhandled trap jumps to `mtvec` and loops until the
+campaign's timeout: the same fault is `crash` here and `timeout` on QEMU.
+A campaign that compares the two backends maps an RTL `crash` (trap) to a
+QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
+`pc` at the timeout).
 
 ## Campaign settings that differ from QEMU
 

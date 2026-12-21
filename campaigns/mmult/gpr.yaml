@@ -1,4 +1,4 @@
-# 100 single-bit flips in the integer registers x1..x31 of openC906, named
+# 200 single-bit flips in the integer registers x1..x31 of openC906, named
 # as the ISA names them: the package tags each register's flip-flops with
 # its name (targets.json "arch_reg"). The same faults can be replayed on
 # QEMU's c906fdv (the nezha-c906-qemu template) to compare the two models.
@@ -12,7 +12,7 @@ campaign_name: mmult-gpr-rtl
 simulator_backend: rtl
 
 seed: 7
-num_injections: 100
+num_injections: 200
 num_workers: 4
 
 target_types: [register]
