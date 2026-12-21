@@ -33,7 +33,7 @@ golden takes 108,325 cycles (59,199 instructions; `fim_init` is fetched at
 cycle 9,362) and about 6 to 10 s of one core. With the package's
 checkpoints (hfim-sim-rtl 0.4.0 and later) a row starts from the golden's
 state before its cycle and a masked fault often stops early, so the 200
-rows take about 4 minutes on four workers; a row that hangs runs to the
+rows take about 5 minutes on four workers; a row that hangs runs to the
 cycle budget, 10x the golden's cycles, about 80 s. The campaigns state
 `timeout: 600` for that reason.
 
