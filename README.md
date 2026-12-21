@@ -18,7 +18,10 @@ a QEMU campaign of the same ELF replays with `faultlist_csv` (HFIM 1.22.0).
 - HFIM 1.22.0 or later, and `riscv64-unknown-elf-gcc` on `PATH`
   (Debian's `gcc-riscv64-unknown-elf`).
 - hfim-sdk 1.6 or later (it builds `--arch riscv64`).
-- The simulator package hfim-sim-rtl 0.4.0: `hfim sim install rtl` (or
+- The simulator package hfim-sim-rtl 0.5.0, which counts the
+  instructions before a fault exactly (`instret`), says whether a masked
+  run ends in the golden's state (`masked_state`) and prunes the registers
+  the golden never reads: `hfim sim install rtl` (or
   `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
   `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
   the host, without root (about 100 s with 8 jobs once Verilator is built).
