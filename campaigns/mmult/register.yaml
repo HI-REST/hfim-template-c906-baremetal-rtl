@@ -1,0 +1,29 @@
+# 200 single-bit flips on the flip-flops of openC906 while it multiplies two
+# 16x16 integer matrices: every flip-flop of the core (4,317 targets, 30,123
+# bits: pipeline, register file, CSRs, MMU, BIU, PLIC, debug), a bit drawn
+# uniformly over all their bits and a clock cycle uniformly over the
+# golden's window (fim_init to fim_exit).
+#
+#   hfim run campaigns/mmult/register.yaml
+
+include: mmult.yaml
+
+campaign_name: mmult-register-rtl
+
+simulator_backend: rtl
+
+seed: 42
+num_injections: 200
+num_workers: 4
+
+target_types: [register]
+target_registers: [all]          # or names: [x10, x11], an instance path, a register file
+fault_model: single_bit_flip
+injection_mode: icount           # the instant is a clock cycle
+# hang_icount_factor: 10         # the default on RTL: 10x the golden's cycles
+
+# The wall-clock cap of one injection, in seconds. Not auto: auto is 1.5x
+# the golden's wall time (about 8 s here), and a run that hangs goes on to
+# the cycle budget, 10x the golden's cycles (about 80 s on one core).
+timeout: 600
+output_dir: results

@@ -1,0 +1,10 @@
+# What every campaign of mmult shares: the benchmark and what "correct"
+# means for it. register.yaml and gpr.yaml include this file.
+
+benchmark: mmult
+arch: riscv64                    # picks the package's openC906 design
+
+observable_outputs:
+  comparison: exact
+  variables:
+    - name: result

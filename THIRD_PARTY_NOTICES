@@ -1,0 +1,9 @@
+Third-party notices
+
+Every file in this repository is HFIM's own, under the MIT License (LICENSE).
+
+The core this template runs is not in it: openC906 by T-Head Semiconductor
+(https://github.com/T-Head-Semi/openc906 at
+commit b0c06eb1f8b3bae663bd8b87eac89ff48e68a57f), under the Apache License
+2.0, is vendored and verilated by the simulator package hfim-sim-rtl, whose
+NOTICE.md and THIRD_PARTY_NOTICES list it with the one patch it applies.

@@ -1,0 +1,32 @@
+# hfim-rtl-c906: T-Head openC906 at commit b0c06eb (Apache-2.0) in its
+# default configuration (RV64GC with the FPU, 32 KiB I-cache and D-cache,
+# Sv39 MMU with a 128-entry JTLB, PMP), as hfim-sim-rtl verilates it. The
+# testbench is the slave of the core's 128-bit AXI4 port, with the memory
+# map of QEMU virt, so the programs of the QEMU C906 template run unchanged.
+
+board:
+  name: hfim-rtl-c906
+  vendor: "T-Head Semiconductor (open source, openC906)"
+  soc: "C906"
+  architecture: riscv64
+  notes: "Single-issue in-order 5-stage RV64GC core; I-cache on, D-cache off (start.S)."
+
+cpu:
+  cores: 1
+
+memory_map:
+  regions:
+    - name: "RAM"
+      start: "0x80000000"
+      size: "64MB"
+      type: "dram"
+    - name: "EXIT"
+      start: "0x100000"
+      size: "4"
+      type: "device"
+      device: "sifive_test"
+    - name: "UART0"
+      start: "0x10000000"
+      size: "16"
+      type: "device"
+      device: "uart"

@@ -1,0 +1,12 @@
+# Campaign output and builds are not part of the template.
+results/
+golden/
+logs/
+benchmarks/*/build/
+*.elf
+.build_hash_*
+__pycache__/
+
+# what hfim keeps for this machine alone; never committed
+.hfim/
+.hfim-batch-*.yaml

@@ -1,0 +1,28 @@
+# 100 single-bit flips in the integer registers x1..x31 of openC906, named
+# as the ISA names them: the package tags each register's flip-flops with
+# its name (targets.json "arch_reg"). The same faults can be replayed on
+# QEMU's c906fdv (the nezha-c906-qemu template) to compare the two models.
+#
+#   hfim run campaigns/mmult/gpr.yaml
+
+include: mmult.yaml
+
+campaign_name: mmult-gpr-rtl
+
+simulator_backend: rtl
+
+seed: 7
+num_injections: 100
+num_workers: 4
+
+target_types: [register]
+target_registers: [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16,
+                   x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31]
+fault_model: single_bit_flip
+injection_mode: icount
+
+# The wall-clock cap of one injection, in seconds. Not auto: auto is 1.5x
+# the golden's wall time (about 8 s here), and a run that hangs goes on to
+# the cycle budget, 10x the golden's cycles (about 80 s on one core).
+timeout: 600
+output_dir: results
