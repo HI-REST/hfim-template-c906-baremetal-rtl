@@ -19,18 +19,20 @@ the same ELF replays with `faultlist_csv`.
 
 ## What you need
 
-- HFIM 1.24.0 or later (the `flop`, `register`, `memory`, `cache_l1i` and
-  `cache_l1d` families), and
+- HFIM 1.25.0 or later (the `flop`, `register`, `memory`, `cache_l1i` and
+  `cache_l1d` families; it reads the golden's MHCR and draws `cache_l1d`
+  over its valid lines), and
   `riscv64-unknown-elf-gcc` on `PATH` (Debian's `gcc-riscv64-unknown-elf`).
 - hfim-sdk 1.6 or later (it builds `--arch riscv64`).
-- The simulator package hfim-sim-rtl 0.7.0, which lists the core's
-  memories (caches, BHT, JTLB) as targets and traces the golden's cache
-  lines, on top of 0.6.0's memory faults, lowest sp and RAM reads:
-  `hfim setup` in this repository (or `hfim sim install rtl@0.7.0`)
+- The simulator package hfim-sim-rtl 0.8.0, which runs openC906 with its
+  D-cache on (the devices strongly ordered and not cacheable, the result
+  read through the D-cache, its line layout and dirty bits, the golden's
+  MHCR), on top of 0.7.0's memories as targets and cache line trace:
+  `hfim setup` in this repository (or `hfim sim install rtl@0.8.0`)
   installs it. In the docker form it downloads the release's prebuilt
   image; with `HFIM_RUNTIME=native` (as on a Server) it builds Verilator
   and the testbenches on the host, without root (openC906's testbench takes
-  about 105 s with 8 jobs once Verilator is built: hfim-sim-rtl 0.7.0,
+  about 90 s with 8 jobs once Verilator is built: hfim-sim-rtl 0.8.0,
   local). `hfim sim install --path <checkout>` builds a checkout of your
   own instead.
 
@@ -42,19 +44,23 @@ hfim run campaigns/mmult/gpr.yaml           # 200 flips in x1..x31 (fault: regis
 hfim run campaigns/mmult/memory_bss.yaml    # 200 flips in .bss: A, B and result (fault: memory)
 hfim run campaigns/mmult/memory_stack.yaml  # 200 flips in the live stack (section: .stack-live)
 hfim run campaigns/mmult/cache_l1i.yaml     # 200 flips in the I-cache's valid lines (fault: cache_l1i)
-hfim run campaigns/mmult/cache_l1d.yaml     # 200 flips in the D-cache's array: all masked, the D-cache is off
+hfim run campaigns/mmult/cache_l1d.yaml     # 200 flips in the D-cache's valid lines (fault: cache_l1d)
 ```
 
 `mmult` multiplies two 16x16 integer matrices (the hfim benchmark): its
-golden takes 108,325 cycles (59,199 instructions; `fim_init` is fetched at
-cycle 9,362) and about 9 s of one core (native, local, hfim-sim-rtl 0.7.0). With the package's
-checkpoints (hfim-sim-rtl 0.4.0 and later) a row starts from the golden's
-state before its cycle and a masked fault often stops early, so the 200
-rows take about 5 minutes on four workers (`register.yaml`, native or docker,
-local, hfim-sim-rtl 0.7.0: 278 s and 291 s, build and golden included); a
-row that hangs runs to the cycle budget, 10x the golden's cycles, about 55 s
-(native, local, four workers, mean of 41 hangs). The campaigns state
-`timeout: 600` for that reason.
+golden takes 81,103 cycles (59,202 instructions; `fim_init` is fetched at
+cycle 10,738) and about 7 s of one core (native, local, hfim-sim-rtl
+0.8.0, one run). With the D-cache off (template 0.4.x) it took 108,325
+cycles: the window from `fim_init` to `fim_exit` is 70,365 cycles instead
+of 98,963, since a load that hits the D-cache does not wait for the bus.
+With the package's checkpoints (hfim-sim-rtl 0.4.0 and later) a row starts
+from the golden's state before its cycle and a masked fault often stops
+early, so the 200 rows of `register.yaml` take 155 s on four workers
+(native, local, hfim-sim-rtl 0.8.0, build and golden included; a row:
+mean 2.23 s, median 2.16 s); a row that hangs runs to the cycle budget,
+10x the golden's cycles, about 44 s (native, local, four workers, mean of
+the 46 hangs of `gpr.yaml`). The campaigns state `timeout: 600` for that
+reason.
 
 ## The board
 
@@ -62,10 +68,19 @@ row that hangs runs to the cycle budget, 10x the golden's cycles, about 55 s
 default configuration, with 64 MiB of RAM at 0x80000000 (the reset vector
 is the ELF's entry), the exit device `fim_exit()` writes at 0x100000 and a
 UART transmit register at 0x10000000. `startup/riscv64/` is the QEMU
-template's, plus one line: it turns on the C906's I-cache, return stack,
-branch predictor and BTB (MHCR), which cuts the cycles 2.6 times. The
-D-cache stays off, so what the testbench reads from its memory at the end
-is what the core wrote.
+template's, plus the cache setup of a real C906 boot (Sophgo's FSBL and
+T-Head's openC906 smart_run, cited in `start.S`): MCOR `0x30013`
+invalidates the caches, BHT and BTB, then MHCR `0x7F` turns on the
+I-cache, the D-cache (write-back with write-allocate; openC906 has no
+write-through mode), the return stack, the branch predictor and the BTB.
+A store stays in the D-cache, and hfim-sim-rtl 0.8.0 reads the result
+through it, as a load of the core would; `results.txt` names the MHCR the
+golden measured (`0x17f` read back). The same boot code then writes MHINT
+`0x610C` (prefetch, AMR): it stays at reset here, since hfim-sim-rtl
+0.8.0's check of the I-cache's lines misses the I-cache prefetch's bus
+reads and HFIM would refuse `cache_l1i` with `cache_lines: valid`. There
+is no variant with the D-cache off; a program of your own can write MHCR
+`0x71` (as template 0.4.x did), and HFIM then warns on `cache_l1d`.
 
 **Crash policy.** The run ends as `crash` at the first exception the core
 takes (illegal instruction, access fault: the bus answers an address
@@ -94,16 +109,22 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
   [all]`; it draws the same faults as `fault: flop` now.
 - `fault: memory` takes QEMU's window keys (`section`, `target_symbol`,
   `memory_start`/`memory_end`, `memory_access_size`, `bit_width`) on the
-  testbench's RAM. With the D-cache off a load sees a fault in data from
-  the next cycle, as on QEMU; a fault in code waits for its I-cache line to
-  be filled again.
+  testbench's RAM. With the D-cache on, a load reads the cache: a fault in
+  the RAM acts only when its line is filled again, as a fault in code waits
+  for its I-cache line. In `mmult` zeroing `.bss` puts A, B and result in
+  the D-cache before `fim_init` and they stay there, so `memory_bss.yaml`
+  and `memory_stack.yaml` are 200 of 200 masked; on QEMU, which models no
+  cache, a load reads the flip.
 - `fault: cache_l1i` and `cache_l1d` take gem5's `cache_lines`: `valid`
   (the default) draws over the lines the golden's cache trace says are
   valid at the fault's cycle, `all` over the whole data array. The row
   names the word of the array (`...ram0.mem[11]`) and its bit, and
-  `faultlist.csv` replays it. The D-cache is off (start.S), so every
-  `cache_l1d` fault is masked: HFIM warns, and refuses `valid`. QEMU has
-  no cache model: an I-cache fault has no QEMU replay, and a fault in code
+  `faultlist.csv` replays it. The D-cache lines of `mmult` are all dirty
+  (written by the program), so a flip there stays until a load reads it
+  or a store overwrites it: `cache_l1d.yaml` gives 70 masked and 130 SDC.
+  A program that keeps the D-cache off (MHCR DE 0 over the window) gets a
+  warning with the measured MHCR, and `valid` is refused. QEMU has no
+  cache model: an I-cache fault has no QEMU replay, and a fault in code
   in the RAM acts on QEMU at once but here only when its line is filled
   again.
 - A seeded draw leaves out the 317 targets Yosys finds dead with the
