@@ -1,6 +1,9 @@
 # 200 single-bit flips in the live stack of mmult: fault: memory with
 # section: .stack-live, the window from the lowest sp of the golden from
 # fim_init (read through the register file at every cycle) to __stack_top.
+# One stack line is in the D-cache from cycle 10,469 (15 cycles after
+# fim_init); measured, 200 of 200 masked (101 rows while that line holds
+# the word, 99 on words a store overwrites or no load reads).
 #
 #   hfim run campaigns/mmult/memory_stack.yaml
 

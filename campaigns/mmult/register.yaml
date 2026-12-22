@@ -26,8 +26,8 @@ injection_mode: icount           # the instant is a clock cycle
 # hang_icount_factor: 10         # the default on RTL: 10x the golden's cycles
 
 # The wall-clock cap of one injection, in seconds. Not auto: auto is 1.5x
-# the golden's wall time (about 9 s: native, local, hfim-sim-rtl 0.7.0), and
+# the golden's wall time (about 7 s: native, local, hfim-sim-rtl 0.8.0), and
 # a run that hangs goes on to the cycle budget, 10x the golden's cycles
-# (about 55 s: native, local, four workers, mean of 41 hangs).
+# (about 45 s: native, local, four workers, mean of the 45 hangs of gpr.yaml).
 timeout: 600
 output_dir: results

@@ -9,7 +9,7 @@ board:
   vendor: "T-Head Semiconductor (open source, openC906)"
   soc: "C906"
   architecture: riscv64
-  notes: "Single-issue in-order 5-stage RV64GC core; I-cache on, D-cache off (start.S)."
+  notes: "Single-issue in-order 5-stage RV64GC core; I-cache and write-back D-cache on (start.S)."
 
 cpu:
   cores: 1
