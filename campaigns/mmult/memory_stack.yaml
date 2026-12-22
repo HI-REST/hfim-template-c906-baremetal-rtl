@@ -1,0 +1,24 @@
+# 200 single-bit flips in the live stack of mmult: fault: memory with
+# section: .stack-live, the window from the lowest sp of the golden from
+# fim_init (read through the register file at every cycle) to __stack_top.
+#
+#   hfim run campaigns/mmult/memory_stack.yaml
+
+include: mmult.yaml
+
+campaign_name: mmult-memory-stack-rtl
+
+simulator_backend: rtl
+
+seed: 42
+num_injections: 200
+num_workers: 4
+
+fault: memory
+section: .stack-live
+memory_access_size: 8            # one stack slot
+fault_model: single_bit_flip
+injection_mode: icount
+
+timeout: 600
+output_dir: results

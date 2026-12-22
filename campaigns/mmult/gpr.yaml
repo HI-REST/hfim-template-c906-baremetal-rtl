@@ -1,6 +1,7 @@
 # 200 single-bit flips in the integer registers x1..x31 of openC906, named
-# as the ISA names them: the package tags each register's flip-flops with
-# its name (targets.json "arch_reg"). The campaign also writes
+# as the ISA names them (fault: register): the package tags each register's
+# flip-flops with its name (targets.json "arch_reg"), and each row names xN,
+# as a QEMU row does (the flip-flops are in rtl_evidence). It also writes
 # faultlist_qemu.csv: each fault as xN at the instructions retired from
 # fim_init (instret), which a QEMU c906fdv campaign of the same ELF (the
 # nezha-c906-qemu template) replays with faultlist_csv to compare the two
@@ -18,7 +19,7 @@ seed: 7
 num_injections: 200
 num_workers: 4
 
-target_types: [register]
+fault: register
 target_registers: [x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16,
                    x17, x18, x19, x20, x21, x22, x23, x24, x25, x26, x27, x28, x29, x30, x31]
 fault_model: single_bit_flip
