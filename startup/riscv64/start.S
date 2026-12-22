@@ -19,7 +19,9 @@ _start:
     /* MCOR 0x30013: invalidate the I-cache and the D-cache (SEL 3, INV),
        the BHT and the BTB before they are turned on. openC906 already
        invalidates them out of reset (cp0/rtl/aq_cp0_rst_ctrl.v:253-269),
-       so here it only moves fim_init later. */
+       so here it moves the cycles and the lines the caches fill (with
+       MHCR alone, mmult: fim_init at 10,738 instead of 9,699, 51 D-cache
+       lines instead of 49, 7 I-cache lines instead of 6). */
     li t0, 0x30013
     csrs 0x7c2, t0
 
