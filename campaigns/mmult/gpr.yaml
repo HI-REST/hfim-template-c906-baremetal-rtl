@@ -1,7 +1,10 @@
 # 200 single-bit flips in the integer registers x1..x31 of openC906, named
 # as the ISA names them: the package tags each register's flip-flops with
-# its name (targets.json "arch_reg"). The same faults can be replayed on
-# QEMU's c906fdv (the nezha-c906-qemu template) to compare the two models.
+# its name (targets.json "arch_reg"). The campaign also writes
+# faultlist_qemu.csv: each fault as xN at the instructions retired from
+# fim_init (instret), which a QEMU c906fdv campaign of the same ELF (the
+# nezha-c906-qemu template) replays with faultlist_csv to compare the two
+# models (HFIM 1.22.0).
 #
 #   hfim run campaigns/mmult/gpr.yaml
 

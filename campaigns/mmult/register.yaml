@@ -1,8 +1,10 @@
 # 200 single-bit flips on the flip-flops of openC906 while it multiplies two
-# 16x16 integer matrices: every flip-flop of the core (4,317 targets, 30,123
+# 16x16 integer matrices: every flip-flop of the core (4,317 targets, 30,128
 # bits: pipeline, register file, CSRs, MMU, BIU, PLIC, debug), a bit drawn
-# uniformly over all their bits and a clock cycle uniformly over the
-# golden's window (fim_init to fim_exit).
+# uniformly over the 27,169 of them left once the bits dead by parameter and
+# the registers the golden never reads (hfim-sim-rtl 0.5.0) are pruned, and a
+# clock cycle uniformly over the golden's window (fim_init to
+# fim_exit). results.txt also gives the rates over all 30,128.
 #
 #   hfim run campaigns/mmult/register.yaml
 

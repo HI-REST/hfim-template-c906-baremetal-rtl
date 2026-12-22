@@ -8,15 +8,20 @@ one bit of one of its flip-flops at one clock cycle. See the
 
 The board has the memory map of QEMU virt, as the
 [nezha-c906-qemu](https://github.com/HI-REST/hfim-template-nezha-c906-qemu)
-template uses it, so the same ELF runs on QEMU's `c906fdv` and here, and a
-fault list can be replayed on both.
+template uses it, so the same ELF runs on QEMU's `c906fdv` and here. A
+campaign on x1..x31 (`gpr.yaml`) also writes `faultlist_qemu.csv`: each
+fault as `xN` at the instructions retired from `fim_init` (`instret`), which
+a QEMU campaign of the same ELF replays with `faultlist_csv` (HFIM 1.22.0).
 
 ## What you need
 
-- HFIM 1.21.0 or later, and `riscv64-unknown-elf-gcc` on `PATH`
+- HFIM 1.22.0 or later, and `riscv64-unknown-elf-gcc` on `PATH`
   (Debian's `gcc-riscv64-unknown-elf`).
 - hfim-sdk 1.6 or later (it builds `--arch riscv64`).
-- The simulator package hfim-sim-rtl 0.4.0: `hfim sim install rtl` (or
+- The simulator package hfim-sim-rtl 0.5.0, which counts the
+  instructions before a fault exactly (`instret`), says whether a masked
+  run ends in the golden's state (`masked_state`) and prunes the registers
+  the golden never reads: `hfim sim install rtl` (or
   `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
   `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
   the host, without root (about 100 s with 8 jobs once Verilator is built).
@@ -72,5 +77,12 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
 - A seeded draw leaves out the 317 targets Yosys finds dead with the
   board's ties (the debug module, the vector unit's fields, the PLIC's
   bus); `include_pruned_targets: true` draws them too.
-- The instant (`instruction_count` in `injections.csv`) is a clock cycle
-  from the release of reset, not an instruction count.
+- The instant (`instruction_count` and `cycle` in `injections.csv`) is a
+  clock cycle from the release of reset, not an instruction count;
+  `instret` is the instructions the core retired from `fim_init` to the
+  fault, the same point of the program on QEMU.
+- `results.txt` gives each outcome's interval (Wilson, 95%), and the rates
+  over every chosen bit when the draw pruned some. `sampling:` (the
+  adaptive stop) is refused on RTL.
+- What the program writes to the UART is the run's output, as on QEMU;
+  the observables decide `sdc`.
