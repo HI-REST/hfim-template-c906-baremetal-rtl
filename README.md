@@ -29,8 +29,8 @@ the same ELF replays with `faultlist_csv`.
   `hfim sim install rtl` (or
   `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
   `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
-  the host, without root (about 105 s with 8 jobs once Verilator is built:
-  hfim-sim-rtl 0.7.0, local).
+  the host, without root (openC906's testbench takes about 105 s with 8 jobs
+  once Verilator is built: hfim-sim-rtl 0.7.0, local).
 
 ## Run
 
