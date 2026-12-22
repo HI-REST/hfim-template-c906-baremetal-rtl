@@ -19,8 +19,8 @@ board: board.yaml
 # testbench sets to the ELF entry (0x80000000, the RAM base of QEMU virt);
 # 64 MiB of RAM there; the exit device fim_exit() writes is at 0x100000.
 # start.S invalidates the C906's caches and turns them on, the D-cache
-# write-back with write-allocate (MCOR 0x30013, MHCR 0x7F), as a real
-# C906 boot does.
+# write-back with write-allocate, and their prefetch (MCOR 0x30013, MHCR
+# 0x7F, MHINT 0x610C), as a real C906 boot does.
 startup:
   arch: riscv64
   dir: startup/riscv64
