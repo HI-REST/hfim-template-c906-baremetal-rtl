@@ -2,15 +2,15 @@
 # `hfim doctor` reads this and tells you what is missing.
 
 template: hfim-template-c906-baremetal-rtl
-version: 0.4.1
+version: 0.5.0
 description: >-
   openC906 (T-Head XuanTie C906, RV64GC) bare metal on the RTL backend: the
   core's Verilog, verilated by hfim-sim-rtl, with faults on its flip-flops,
   integer registers, L1 caches and RAM at a clock cycle.
 
 # Pinned so a campaign forked from this template reproduces years later.
-core: ">=1.24.0,<2"  # 1.24.0: fault: cache_l1i, cache_l1d; 1.23.0: fault: flop, register (xN rows) and memory
-simulator: hfim-sim-rtl@0.7.0  # 0.7.0: the memories as targets, the golden's cache trace; 0.6.0: memory faults, sp_min
+core: ">=1.25.0,<2"  # 1.25.0: reads the golden's MHCR, cache_l1d with cache_lines: valid; 1.24.0: fault: cache_l1i, cache_l1d
+simulator: hfim-sim-rtl@0.8.0  # 0.8.0: the D-cache on (devices not cacheable, the result read through it); 0.7.0: the memories as targets
 sdk: "hfim-sdk>=1.6,<2"  # builds --arch riscv64 with the host's riscv64-unknown-elf-gcc
 
 board: board.yaml
@@ -18,7 +18,9 @@ board: board.yaml
 # The bare-metal boot for this board: openC906 resets to RVBA, which the
 # testbench sets to the ELF entry (0x80000000, the RAM base of QEMU virt);
 # 64 MiB of RAM there; the exit device fim_exit() writes is at 0x100000.
-# start.S turns the C906's I-cache on (the D-cache stays off).
+# start.S invalidates the C906's caches and turns them on, the D-cache
+# write-back with write-allocate (MCOR 0x30013, MHCR 0x7F), as a real
+# C906 boot does.
 startup:
   arch: riscv64
   dir: startup/riscv64
