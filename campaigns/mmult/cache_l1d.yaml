@@ -3,12 +3,14 @@
 # over the lines valid at the fault's cycle (cache_lines: valid, the
 # default). start.S turns the D-cache on, write-back (MHCR 0x7F, read back
 # 0x17f); the golden records it (results.txt: MHCR), each line's fills and
-# dirty bits, and reads the result through the D-cache. Zeroing .bss and
-# the first stores to the stack allocate 51 lines (A, B, result, the
-# stack), all dirty and none written back. Measured: 70 masked and 130 sdc
-# (B: 63 of 65 rows sdc, every row of the product reads it; A: 36 of 65, a
-# row of A is read once; result: 31 of 58, a flip before the word's store
-# is overwritten; the stack: 12 masked). With
+# dirty bits, and reads the result through the D-cache. 38 lines are
+# valid, all dirty and none written back: A and B (33 lines, before
+# fim_init), 4 of the 16 lines of result and one of the stack; with AMR
+# (MHINT) most stores to result stream to the bus without allocating.
+# Measured: 55 masked and 145 sdc (B: 76 of 79 rows sdc, every row of the
+# product reads it; A: 44 of 84, a row of A is read once; result: 25 of
+# 28, a flip before the word's store is overwritten; the stack: 9
+# masked). With
 # cache_lines: all, a bit of the whole array, valid or not.
 #
 #   hfim run campaigns/mmult/cache_l1d.yaml

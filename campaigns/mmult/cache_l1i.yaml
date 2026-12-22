@@ -5,9 +5,10 @@
 # on gem5): a clock cycle uniformly over the golden's window (fim_init to
 # fim_exit), a line valid then, a bit of its 64 bytes. The golden records
 # every fill and invalidation of each line (rtl.cache_trace in trace.json);
-# rtl_targets.json names each row's line and address. mmult fills seven
-# lines (448 bytes of code) and keeps them: measured, 166 masked, 17 sdc,
-# 11 crash and 6 timeout. With cache_lines: all, a bit of the whole array,
+# rtl_targets.json names each row's line and address. mmult fills eight
+# lines (512 bytes of code; the I-cache prefetch, MHINT, fills the line
+# after a miss) and keeps them: measured, 165 masked, 11 sdc, 13 crash and
+# 11 timeout. With cache_lines: all, a bit of the whole array,
 # valid or not.
 #
 #   hfim run campaigns/mmult/cache_l1i.yaml

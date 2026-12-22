@@ -48,18 +48,18 @@ hfim run campaigns/mmult/cache_l1d.yaml     # 200 flips in the D-cache's valid l
 ```
 
 `mmult` multiplies two 16x16 integer matrices (the hfim benchmark): its
-golden takes 81,103 cycles (59,202 instructions; `fim_init` is fetched at
-cycle 10,738) and about 7 s of one core (native, local, hfim-sim-rtl
+golden takes 80,749 cycles (59,205 instructions; `fim_init` is fetched at
+cycle 10,454) and about 7 s of one core (native, local, hfim-sim-rtl
 0.8.0, one run). With the D-cache off (template 0.4.x) it took 108,325
-cycles: the window from `fim_init` to `fim_exit` is 70,365 cycles instead
+cycles: the window from `fim_init` to `fim_exit` is 70,295 cycles instead
 of 98,963, since a load that hits the D-cache does not wait for the bus.
 With the package's checkpoints (hfim-sim-rtl 0.4.0 and later) a row starts
 from the golden's state before its cycle and a masked fault often stops
-early, so the 200 rows of `register.yaml` take 155 s on four workers
-(native, local, hfim-sim-rtl 0.8.0, build and golden included; a row:
-mean 2.23 s, median 2.16 s); a row that hangs runs to the cycle budget,
-10x the golden's cycles, about 44 s (native, local, four workers, mean of
-the 46 hangs of `gpr.yaml`). The campaigns state `timeout: 600` for that
+early, so the 200 rows of `register.yaml` take 209 s on four workers
+(native, local, load 17 to 19 on 64 cores, hfim-sim-rtl 0.8.0, build and
+golden included; a row: mean 2.74 s, median 2.46 s); a row that hangs
+runs to the cycle budget, 10x the golden's cycles, about 45 s (native,
+local, four workers, mean of the 45 hangs of `gpr.yaml`). The campaigns state `timeout: 600` for that
 reason.
 
 ## The board
@@ -70,16 +70,15 @@ is the ELF's entry), the exit device `fim_exit()` writes at 0x100000 and a
 UART transmit register at 0x10000000. `startup/riscv64/` is the QEMU
 template's, plus the cache setup of a real C906 boot (Sophgo's FSBL and
 T-Head's openC906 smart_run, cited in `start.S`): MCOR `0x30013`
-invalidates the caches, BHT and BTB, then MHCR `0x7F` turns on the
-I-cache, the D-cache (write-back with write-allocate; openC906 has no
-write-through mode), the return stack, the branch predictor and the BTB.
+invalidates the caches, BHT and BTB, MHCR `0x7F` turns on the I-cache,
+the D-cache (write-back with write-allocate; openC906 has no
+write-through mode), the return stack, the branch predictor and the BTB,
+and MHINT `0x610C` turns on the D-cache and I-cache prefetch and AMR
+(stores that stream over consecutive lines go to the bus without
+allocating).
 A store stays in the D-cache, and hfim-sim-rtl 0.8.0 reads the result
 through it, as a load of the core would; `results.txt` names the MHCR the
-golden measured (`0x17f` read back). The same boot code then writes MHINT
-`0x610C` (prefetch, AMR): it stays at reset here, since hfim-sim-rtl
-0.8.0's check of the I-cache's lines misses the I-cache prefetch's bus
-reads and HFIM would refuse `cache_l1i` with `cache_lines: valid`. There
-is no variant with the D-cache off; a program of your own can write MHCR
+golden measured (`0x17f` read back). There is no variant with the D-cache off; a program of your own can write MHCR
 `0x71` (as template 0.4.x did), and HFIM then warns on `cache_l1d`.
 
 **Crash policy.** The run ends as `crash` at the first exception the core
@@ -111,17 +110,20 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
   `memory_start`/`memory_end`, `memory_access_size`, `bit_width`) on the
   testbench's RAM. With the D-cache on, a load reads the cache: a fault in
   the RAM acts only when its line is filled again, as a fault in code waits
-  for its I-cache line. In `mmult` zeroing `.bss` puts A, B and result in
-  the D-cache before `fim_init` and they stay there, so `memory_bss.yaml`
-  and `memory_stack.yaml` are 200 of 200 masked; on QEMU, which models no
-  cache, a load reads the flip.
+  for its I-cache line. In `mmult` A and B are in the D-cache before
+  `fim_init` and stay there, so their flips in the RAM are masked; most
+  stores to result go to the RAM (AMR) and are read from it at the end:
+  `memory_bss.yaml` gives 186 masked and 14 SDC, all 14 in result, and
+  `memory_stack.yaml` 200 masked. On QEMU, which models no cache, a load
+  reads the flip.
 - `fault: cache_l1i` and `cache_l1d` take gem5's `cache_lines`: `valid`
   (the default) draws over the lines the golden's cache trace says are
   valid at the fault's cycle, `all` over the whole data array. The row
   names the word of the array (`...ram0.mem[11]`) and its bit, and
   `faultlist.csv` replays it. The D-cache lines of `mmult` are all dirty
   (written by the program), so a flip there stays until a load reads it
-  or a store overwrites it: `cache_l1d.yaml` gives 70 masked and 130 SDC.
+  or a store overwrites it: `cache_l1d.yaml` gives 55 masked and 145 SDC
+  over 38 lines.
   A program that keeps the D-cache off (MHCR DE 0 over the window) gets a
   warning with the measured MHCR, and `valid` is refused. QEMU has no
   cache model: an I-cache fault has no QEMU replay, and a fault in code
