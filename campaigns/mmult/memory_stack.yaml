@@ -1,6 +1,10 @@
 # 200 single-bit flips in the live stack of mmult: fault: memory with
 # section: .stack-live, the window from the lowest sp of the golden from
 # fim_init (read through the register file at every cycle) to __stack_top.
+# The D-cache allocates the live stack's lines at main's first stores
+# (write-allocate; the last at cycle 10,757, 19 cycles after fim_init) and
+# keeps them, so no load reads a flip in the RAM: measured, 200 of 200
+# masked.
 #
 #   hfim run campaigns/mmult/memory_stack.yaml
 

@@ -1,11 +1,15 @@
 # 200 single-bit flips in .bss of mmult (the matrices A, B and result) in the
 # testbench's RAM: fault: memory as on QEMU, the same window from the ELF, an
 # aligned 4-byte access drawn uniformly in it, a bit of it and a clock cycle
-# uniformly over the golden's window. The D-cache is off (start.S), so a
-# load reads the RAM and sees the fault from the next cycle; a fault in code
-# would wait for its I-cache line to be filled again. faultlist_qemu.csv
+# uniformly over the golden's window. The D-cache is on (start.S): zeroing
+# .bss allocates A, B and result in it before fim_init, the 3 KiB stay
+# there (dirty, never written back), and loads read the cache, so no load
+# reads a flip in the RAM and every row is masked (measured: 200 of 200).
+# A fault in the RAM acts only once its line is filled again, as a fault in
+# code waits for its I-cache line. faultlist_qemu.csv
 # holds each row at the instructions retired from fim_init, for a QEMU
-# campaign of the same ELF to replay (memory_access_size 4 there too).
+# campaign of the same ELF to replay (memory_access_size 4 there too);
+# QEMU models no cache, so there a load reads the flip.
 #
 #   hfim run campaigns/mmult/memory_bss.yaml
 

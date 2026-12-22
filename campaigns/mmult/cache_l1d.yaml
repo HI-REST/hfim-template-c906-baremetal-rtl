@@ -1,9 +1,15 @@
-# 200 single-bit flips in the L1 data cache's data array (fault: cache_l1d,
-# 256 one-bit RAMs, 262,144 bits), over every line (cache_lines: all).
-# start.S keeps the D-cache off (MHCR 0x71), so it holds no line and every
-# row is masked (measured: 200 of 200): HFIM warns at setup, and
-# rtl_targets.json and results.txt say so. With cache_lines: valid the
-# draw is refused after the golden, which fills no D-cache line.
+# 200 single-bit flips in the L1 data cache of openC906 (fault: cache_l1d):
+# a bit of the D-cache's data array (256 one-bit RAMs, 262,144 bits), drawn
+# over the lines valid at the fault's cycle (cache_lines: valid, the
+# default). start.S turns the D-cache on, write-back (MHCR 0x7F, read back
+# 0x17f); the golden records it (results.txt: MHCR), each line's fills and
+# dirty bits, and reads the result through the D-cache. Zeroing .bss and
+# the first stores to the stack allocate 51 lines (A, B, result, the
+# stack), all dirty and none written back. Measured: 70 masked and 130 sdc
+# (B: 63 of 65 rows sdc, every row of the product reads it; A: 36 of 65, a
+# row of A is read once; result: 31 of 58, a flip before the word's store
+# is overwritten; the stack: 12 masked). With
+# cache_lines: all, a bit of the whole array, valid or not.
 #
 #   hfim run campaigns/mmult/cache_l1d.yaml
 
@@ -18,7 +24,7 @@ num_injections: 200
 num_workers: 4
 
 fault: cache_l1d
-cache_lines: all
+cache_lines: valid               # or all: every bit of the array, valid line or not
 fault_model: single_bit_flip
 injection_mode: icount           # the instant is a clock cycle
 
