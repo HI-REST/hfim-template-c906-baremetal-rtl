@@ -26,11 +26,13 @@ the same ELF replays with `faultlist_csv`.
 - The simulator package hfim-sim-rtl 0.7.0, which lists the core's
   memories (caches, BHT, JTLB) as targets and traces the golden's cache
   lines, on top of 0.6.0's memory faults, lowest sp and RAM reads:
-  `hfim sim install rtl` (or
-  `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
-  `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
-  the host, without root (openC906's testbench takes about 105 s with 8 jobs
-  once Verilator is built: hfim-sim-rtl 0.7.0, local).
+  `hfim setup` in this repository (or `hfim sim install rtl@0.7.0`)
+  installs it. In the docker form it downloads the release's prebuilt
+  image; with `HFIM_RUNTIME=native` (as on a Server) it builds Verilator
+  and the testbenches on the host, without root (openC906's testbench takes
+  about 105 s with 8 jobs once Verilator is built: hfim-sim-rtl 0.7.0,
+  local). `hfim sim install --path <checkout>` builds a checkout of your
+  own instead.
 
 ## Run
 
