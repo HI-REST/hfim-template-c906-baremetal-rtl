@@ -1,0 +1,26 @@
+# 200 single-bit flips in the L1 data cache's data array (fault: cache_l1d,
+# 256 one-bit RAMs, 262,144 bits), over every line (cache_lines: all).
+# start.S keeps the D-cache off (MHCR 0x71), so it holds no line and every
+# row is masked (measured: 200 of 200): HFIM warns at setup, and
+# rtl_targets.json and results.txt say so. With cache_lines: valid the
+# draw is refused after the golden, which fills no D-cache line.
+#
+#   hfim run campaigns/mmult/cache_l1d.yaml
+
+include: mmult.yaml
+
+campaign_name: mmult-cache-l1d-rtl
+
+simulator_backend: rtl
+
+seed: 42
+num_injections: 200
+num_workers: 4
+
+fault: cache_l1d
+cache_lines: all
+fault_model: single_bit_flip
+injection_mode: icount           # the instant is a clock cycle
+
+timeout: 600
+output_dir: results

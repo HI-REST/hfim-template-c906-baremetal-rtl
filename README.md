@@ -4,8 +4,9 @@ openC906 (T-Head XuanTie C906, RV64GC) bare metal on HFIM's RTL backend.
 The core is the Verilog design itself, verilated by
 [hfim-sim-rtl](https://github.com/HI-REST/hfim-sim-rtl), and each fault is
 one bit of one of its flip-flops (`fault: flop`), of an integer register
-(`fault: register`) or of a word of the RAM (`fault: memory`) at one clock
-cycle. See the
+(`fault: register`), of a word of its L1 instruction or data cache
+(`fault: cache_l1i`, `cache_l1d`) or of a word of the RAM (`fault: memory`)
+at one clock cycle. See the
 [RTL backend](https://github.com/HI-REST/hfim/blob/main/docs/backends/rtl.md) page.
 
 The board has the memory map of QEMU virt, as the
@@ -18,12 +19,14 @@ the same ELF replays with `faultlist_csv`.
 
 ## What you need
 
-- HFIM 1.23.0 or later (the `flop`, `register` and `memory` families), and
+- HFIM 1.24.0 or later (the `flop`, `register`, `memory`, `cache_l1i` and
+  `cache_l1d` families), and
   `riscv64-unknown-elf-gcc` on `PATH` (Debian's `gcc-riscv64-unknown-elf`).
 - hfim-sdk 1.6 or later (it builds `--arch riscv64`).
-- The simulator package hfim-sim-rtl 0.6.0, which writes memory faults
-  and gives the golden's lowest sp and RAM reads, on top of 0.5.0's exact
-  `instret`, `masked_state` and never-read registers: `hfim sim install rtl` (or
+- The simulator package hfim-sim-rtl 0.7.0, which lists the core's
+  memories (caches, BHT, JTLB) as targets and traces the golden's cache
+  lines, on top of 0.6.0's memory faults, lowest sp and RAM reads:
+  `hfim sim install rtl` (or
   `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
   `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
   the host, without root (about 100 s with 8 jobs once Verilator is built).
@@ -35,6 +38,8 @@ hfim run campaigns/mmult/register.yaml      # 200 flips over every flip-flop of 
 hfim run campaigns/mmult/gpr.yaml           # 200 flips in x1..x31 (fault: register)
 hfim run campaigns/mmult/memory_bss.yaml    # 200 flips in .bss: A, B and result (fault: memory)
 hfim run campaigns/mmult/memory_stack.yaml  # 200 flips in the live stack (section: .stack-live)
+hfim run campaigns/mmult/cache_l1i.yaml     # 200 flips in the I-cache's valid lines (fault: cache_l1i)
+hfim run campaigns/mmult/cache_l1d.yaml     # 200 flips in the D-cache's array: all masked, the D-cache is off
 ```
 
 `mmult` multiplies two 16x16 integer matrices (the hfim benchmark): its
@@ -76,8 +81,9 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
   elements: `all`, an instance path below `c906_top`
   (`x_cpu_top.x_aq_top_0.x_aq_core.x_aq_rtu_top.x_aq_rtu_retire.retire_vld`)
   or a path glob (`"*x_aq_lsu_top*"`). The list is the package's
-  `share/c906/targets.json`: the 4,317 flip-flops (30,128 bits); the cache
-  arrays are no targets. `fault: register` names `x1` to `x31` (or ABI
+  `share/c906/targets.json`: the 4,317 flip-flops (30,128 bits) and, from
+  hfim-sim-rtl 0.7.0, the 544 memories (caches, BHT, JTLB), which `all`
+  leaves out and a name or a glob reaches. `fault: register` names `x1` to `x31` (or ABI
   names), and its rows name `xN` as QEMU's do. Up to HFIM 1.22
   `register.yaml` was `target_types: [register]` with `target_registers:
   [all]`; it draws the same faults as `fault: flop` now.
@@ -86,6 +92,15 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
   testbench's RAM. With the D-cache off a load sees a fault in data from
   the next cycle, as on QEMU; a fault in code waits for its I-cache line to
   be filled again.
+- `fault: cache_l1i` and `cache_l1d` take gem5's `cache_lines`: `valid`
+  (the default) draws over the lines the golden's cache trace says are
+  valid at the fault's cycle, `all` over the whole data array. The row
+  names the word of the array (`...ram0.mem[11]`) and its bit, and
+  `faultlist.csv` replays it. The D-cache is off (start.S), so every
+  `cache_l1d` fault is masked: HFIM warns, and refuses `valid`. QEMU has
+  no cache model: an I-cache fault has no QEMU replay, and a fault in code
+  in the RAM acts on QEMU at once but here only when its line is filled
+  again.
 - A seeded draw leaves out the 317 targets Yosys finds dead with the
   board's ties (the debug module, the vector unit's fields, the PLIC's
   bus); `include_pruned_targets: true` draws them too.
