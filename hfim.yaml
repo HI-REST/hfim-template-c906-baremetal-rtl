@@ -2,7 +2,7 @@
 # `hfim doctor` reads this and tells you what is missing.
 
 template: hfim-template-c906-baremetal-rtl
-version: 0.4.0
+version: 0.4.1
 description: >-
   openC906 (T-Head XuanTie C906, RV64GC) bare metal on the RTL backend: the
   core's Verilog, verilated by hfim-sim-rtl, with faults on its flip-flops,

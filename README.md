@@ -29,7 +29,8 @@ the same ELF replays with `faultlist_csv`.
   `hfim sim install rtl` (or
   `--path <hfim-sim-rtl checkout>`). It builds the docker image, or with
   `HFIM_RUNTIME=native` (as on a Server) Verilator and the testbenches on
-  the host, without root (about 100 s with 8 jobs once Verilator is built).
+  the host, without root (openC906's testbench takes about 105 s with 8 jobs
+  once Verilator is built: hfim-sim-rtl 0.7.0, local).
 
 ## Run
 
@@ -44,11 +45,13 @@ hfim run campaigns/mmult/cache_l1d.yaml     # 200 flips in the D-cache's array: 
 
 `mmult` multiplies two 16x16 integer matrices (the hfim benchmark): its
 golden takes 108,325 cycles (59,199 instructions; `fim_init` is fetched at
-cycle 9,362) and about 6 to 10 s of one core. With the package's
+cycle 9,362) and about 9 s of one core (native, local, hfim-sim-rtl 0.7.0). With the package's
 checkpoints (hfim-sim-rtl 0.4.0 and later) a row starts from the golden's
 state before its cycle and a masked fault often stops early, so the 200
-rows take about 5 minutes on four workers; a row that hangs runs to the
-cycle budget, 10x the golden's cycles, about 80 s. The campaigns state
+rows take about 5 minutes on four workers (`register.yaml`, native or docker,
+local, hfim-sim-rtl 0.7.0: 278 s and 291 s, build and golden included); a
+row that hangs runs to the cycle budget, 10x the golden's cycles, about 55 s
+(native, local, four workers, mean of 41 hangs). The campaigns state
 `timeout: 600` for that reason.
 
 ## The board
