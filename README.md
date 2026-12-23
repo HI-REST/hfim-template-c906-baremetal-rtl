@@ -19,9 +19,10 @@ the same ELF replays with `faultlist_csv`.
 
 ## What you need
 
-- HFIM 1.25.0 or later (the `flop`, `register`, `memory`, `cache_l1i` and
-  `cache_l1d` families; it reads the golden's MHCR and draws `cache_l1d`
-  over its valid lines), and
+- HFIM 1.25.2 or later (the `flop`, `register`, `memory`, `cache_l1i` and
+  `cache_l1d` families; it reads the golden's MHCR, draws `cache_l1d` and
+  `cache_l1i` over each valid line and cycle alike, and gives the rates
+  over every chosen bit; the `valid` results below are 1.25.2's), and
   `riscv64-unknown-elf-gcc` on `PATH` (Debian's `gcc-riscv64-unknown-elf`).
 - hfim-sdk 1.6 or later (it builds `--arch riscv64`).
 - The simulator package hfim-sim-rtl 0.8.0, which runs openC906 with its
