@@ -28,13 +28,27 @@ the same ELF replays with `faultlist_csv`.
   D-cache on (the devices strongly ordered and not cacheable, the result
   read through the D-cache, its line layout and dirty bits, the golden's
   MHCR), on top of 0.7.0's memories as targets and cache line trace:
-  `hfim setup` in this repository (or `hfim sim install rtl@0.8.0`)
-  installs it. In the docker form it downloads the release's prebuilt
+  `hfim init` installs it ([Install](#install)). In the docker form it downloads the release's prebuilt
   image; with `HFIM_RUNTIME=native` (as on a Server) it builds Verilator
   and the testbenches on the host, without root (openC906's testbench takes
   about 90 s with 8 jobs once Verilator is built: hfim-sim-rtl 0.8.0,
-  local). `hfim sim install --path <checkout>` builds a checkout of your
-  own instead.
+  local).
+
+## Install
+
+`hfim init` copies this template into a folder of its own and installs
+the hfim-sim-rtl and hfim-sdk versions its `hfim.yaml` pins:
+
+```sh
+hfim init c906-baremetal-rtl       # copies the template, installs what it pins
+cd c906-baremetal-rtl
+hfim run campaigns/mmult/register.yaml
+```
+
+With `HFIM_RUNTIME=native` set, `hfim init` installs the native form.
+`hfim setup` in the folder checks each pin and installs what is missing.
+For a changed testbench or design, a developer installs a checkout of
+hfim-sim-rtl instead: `hfim sim install --path <checkout>`.
 
 ## Run
 
