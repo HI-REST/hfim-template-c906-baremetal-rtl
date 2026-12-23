@@ -155,3 +155,20 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
   adaptive stop) is refused on RTL.
 - What the program writes to the UART is the run's output, as on QEMU;
   the observables decide `sdc`.
+
+## Reading the results
+
+- The results above are of 200 faults. 200 faults is a check of the
+  setup, not a measurement to publish: at a rate near 50% the interval is
+  about +/-7 points. `hfim sampling plan --margin` gives the number of
+  faults for the margin you need (HFIM's
+  [Statistical sampling](https://github.com/HI-REST/hfim/blob/main/docs/manual/statistical-sampling.md#planning-a-campaign)).
+- `fault: flop` with `target_elements: [all]` (`flop.yaml`) covers the
+  flip-flops only, not the SRAMs: 30,128 flip-flop bits against 585,566
+  memory bits (the caches, BHT, JTLB), so `all` is about 5% of the state
+  bits. The caches are `cache_l1i` and `cache_l1d` (`cache_l1i.yaml`,
+  `cache_l1d.yaml`).
+- `memory_stack.yaml` (`section: .stack-live`) gives 200 of 200 masked.
+  `main()` keeps only a few words on the stack and calls `fim_exit()`
+  without returning, so the registers it saved are never loaded again. This
+  is not a bug, but it says nothing about a program that returns.
