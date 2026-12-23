@@ -7,11 +7,11 @@
 # uniformly over the golden's window (fim_init to
 # fim_exit). results.txt also gives the rates over all 30,128.
 #
-#   hfim run campaigns/mmult/register.yaml
+#   hfim run campaigns/mmult/flop.yaml
 
 include: mmult.yaml
 
-campaign_name: mmult-register-rtl
+campaign_name: mmult-flop-rtl
 
 simulator_backend: rtl
 

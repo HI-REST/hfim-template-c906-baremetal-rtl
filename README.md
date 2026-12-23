@@ -42,7 +42,7 @@ the hfim-sim-rtl and hfim-sdk versions its `hfim.yaml` pins:
 ```sh
 hfim init c906-baremetal-rtl       # copies the template, installs what it pins
 cd c906-baremetal-rtl
-hfim run campaigns/mmult/register.yaml
+hfim run campaigns/mmult/flop.yaml
 ```
 
 With `HFIM_RUNTIME=native` set, `hfim init` installs the native form.
@@ -53,7 +53,7 @@ hfim-sim-rtl instead: `hfim sim install --path <checkout>`.
 ## Run
 
 ```sh
-hfim run campaigns/mmult/register.yaml      # 200 flips over every flip-flop of the core (fault: flop)
+hfim run campaigns/mmult/flop.yaml          # 200 flips over every flip-flop of the core (fault: flop)
 hfim run campaigns/mmult/gpr.yaml           # 200 flips in x1..x31 (fault: register)
 hfim run campaigns/mmult/memory_bss.yaml    # 200 flips in .bss: A, B and result (fault: memory)
 hfim run campaigns/mmult/memory_stack.yaml  # 200 flips in the live stack (section: .stack-live)
@@ -69,7 +69,7 @@ cycles: the window from `fim_init` to `fim_exit` is 70,295 cycles instead
 of 98,963, since a load that hits the D-cache does not wait for the bus.
 With the package's checkpoints (hfim-sim-rtl 0.4.0 and later) a row starts
 from the golden's state before its cycle and a masked fault often stops
-early, so the 200 rows of `register.yaml` take 209 s on four workers
+early, so the 200 rows of `flop.yaml` take 209 s on four workers
 (native, local, load 17 to 19 on 64 cores, hfim-sim-rtl 0.8.0, build and
 golden included; a row: mean 2.74 s, median 2.46 s); a row that hangs
 runs to the cycle budget, 10x the golden's cycles, about 45 s (native,
@@ -118,8 +118,8 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
   hfim-sim-rtl 0.7.0, the 544 memories (caches, BHT, JTLB), which `all`
   leaves out and a name or a glob reaches. `fault: register` names `x1` to `x31` (or ABI
   names), and its rows name `xN` as QEMU's do. Up to HFIM 1.22
-  `register.yaml` was `target_types: [register]` with `target_registers:
-  [all]`; it draws the same faults as `fault: flop` now.
+  `flop.yaml` (then `register.yaml`) was `target_types: [register]` with
+  `target_registers: [all]`; it draws the same faults as `fault: flop` now.
 - `fault: memory` takes QEMU's window keys (`section`, `target_symbol`,
   `memory_start`/`memory_end`, `memory_access_size`, `bit_width`) on the
   testbench's RAM. With the D-cache on, a load reads the cache: a fault in
