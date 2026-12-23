@@ -2,13 +2,13 @@
 # multiplies two 16x16 integer matrices (fault: cache_l1i): a bit of a word
 # of the I-cache's data array (16 byte-wide RAMs, 262,144 bits), drawn over
 # the lines valid at the fault's cycle (cache_lines: valid, the default, as
-# on gem5): a clock cycle uniformly over the golden's window (fim_init to
-# fim_exit), a line valid then, a bit of its 64 bytes. The golden records
+# on gem5): each (valid line, cycle) pair of the golden's window (fim_init
+# to fim_exit) alike, then a bit of its 64 bytes (HFIM 1.25.2). The golden records
 # every fill and invalidation of each line (rtl.cache_trace in trace.json);
 # rtl_targets.json names each row's line and address. mmult fills eight
 # lines (512 bytes of code; the I-cache prefetch, MHINT, fills the line
-# after a miss) and keeps them: measured, 165 masked, 11 sdc, 13 crash and
-# 11 timeout. With cache_lines: all, a bit of the whole array,
+# after a miss) and keeps them: measured (HFIM 1.25.2), 171 masked, 10
+# sdc, 10 crash and 9 timeout. With cache_lines: all, a bit of the whole array,
 # valid or not.
 #
 #   hfim run campaigns/mmult/cache_l1i.yaml

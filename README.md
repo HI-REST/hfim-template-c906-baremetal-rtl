@@ -136,7 +136,7 @@ QEMU `timeout` only where QEMU is seen to have trapped (its `mcause` and
   names the word of the array (`...ram0.mem[11]`) and its bit, and
   `faultlist.csv` replays it. The D-cache lines of `mmult` are all dirty
   (written by the program), so a flip there stays until a load reads it
-  or a store overwrites it: `cache_l1d.yaml` gives 55 masked and 145 SDC
+  or a store overwrites it: `cache_l1d.yaml` gives 57 masked and 143 SDC (HFIM 1.25.2)
   over 38 lines.
   A program that keeps the D-cache off (MHCR DE 0 over the window) gets a
   warning with the measured MHCR, and `valid` is refused. QEMU has no

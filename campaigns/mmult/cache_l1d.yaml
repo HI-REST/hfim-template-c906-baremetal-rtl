@@ -7,10 +7,11 @@
 # valid, all dirty and none written back: A and B (33 lines, before
 # fim_init), 4 of the 16 lines of result and one of the stack; with AMR
 # (MHINT) most stores to result stream to the bus without allocating.
-# Measured: 55 masked and 145 sdc. By the byte each row flips, B: 78 of
-# 81 rows sdc, every row of the product reads it; A: 44 of 84, a row of A
-# is read once; result: 23 of 26, a flip before the word's store is
-# overwritten; the stack: 9 masked. With
+# Measured (HFIM 1.25.2, which draws each valid line and cycle alike):
+# 57 masked and 143 sdc. By the byte each row flips, B: 66 of 69 rows
+# sdc, every row of the product reads it; A: 51 of 98, a row of A is read
+# once; result: 26 of 27, a flip before the word's store is overwritten;
+# the stack: 6 masked. With
 # cache_lines: all, a bit of the whole array, valid or not.
 #
 #   hfim run campaigns/mmult/cache_l1d.yaml
