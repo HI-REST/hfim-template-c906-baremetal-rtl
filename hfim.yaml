@@ -2,14 +2,14 @@
 # `hfim doctor` reads this and tells you what is missing.
 
 template: hfim-template-c906-baremetal-rtl
-version: 0.5.0
+version: 0.6.0
 description: >-
   openC906 (T-Head XuanTie C906, RV64GC) bare metal on the RTL backend: the
   core's Verilog, verilated by hfim-sim-rtl, with faults on its flip-flops,
   integer registers, L1 caches and RAM at a clock cycle.
 
 # Pinned so a campaign forked from this template reproduces years later.
-core: ">=1.25.0,<2"  # 1.25.0: reads the golden's MHCR, cache_l1d with cache_lines: valid; 1.24.0: fault: cache_l1i, cache_l1d
+core: ">=1.25.2,<2"  # 1.25.2: cache_lines: valid draws each line and cycle alike, the rates over every chosen bit; 1.25.0: the golden's MHCR
 simulator: hfim-sim-rtl@0.8.0  # 0.8.0: the D-cache on (devices not cacheable, the result read through it); 0.7.0: the memories as targets
 sdk: "hfim-sdk>=1.6,<2"  # builds --arch riscv64 with the host's riscv64-unknown-elf-gcc
 

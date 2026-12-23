@@ -2,16 +2,19 @@
 # of the RTL backend only) while it multiplies two 16x16 integer matrices:
 # every flip-flop of the core (4,317 targets, 30,128 bits: pipeline,
 # register file, CSRs, MMU, BIU, PLIC, debug), a bit drawn uniformly over the
-# 27,169 of them left once the bits dead by parameter and the registers the
-# golden never reads (from hfim-sim-rtl 0.5.0) are pruned, and a clock cycle
-# uniformly over the golden's window (fim_init to
-# fim_exit). results.txt also gives the rates over all 30,128.
+# 27,105 of them left once the bits dead by parameter and the registers the
+# golden never reads (from hfim-sim-rtl 0.5.0) are pruned (with the D-cache
+# on: from template 0.5.0, hfim-sim-rtl 0.8.0), and a clock cycle uniformly over
+# the golden's window (fim_init to fim_exit). results.txt also gives the
+# rates over all 30,128. These are the flip-flops only: the 585,566 bits of
+# the memories (caches, BHT, JTLB) are not in `all`, so it is about 5% of
+# the state bits; the caches are cache_l1i.yaml and cache_l1d.yaml.
 #
-#   hfim run campaigns/mmult/register.yaml
+#   hfim run campaigns/mmult/flop.yaml
 
 include: mmult.yaml
 
-campaign_name: mmult-register-rtl
+campaign_name: mmult-flop-rtl
 
 simulator_backend: rtl
 
